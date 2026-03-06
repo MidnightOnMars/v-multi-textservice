@@ -11,3 +11,8 @@ integration_test.sh
 preflight.sh
 project-spec.md
 design-summary.md
+.cline/
+.cline-state/
+.cline-logs/
+.clinerules/
+*.egg-info/
