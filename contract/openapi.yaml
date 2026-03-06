@@ -1,0 +1,193 @@
+openapi: "3.1.0"
+info:
+  title: TextService API
+  version: "1.0.0"
+  description: >
+    A minimal text analysis and transformation service.
+    This contract is the single source of truth for both the server
+    implementation and the client implementation. Neither component
+    may deviate from this specification.
+
+servers:
+  - url: http://localhost:9876
+    description: Local development server
+
+paths:
+  /health:
+    get:
+      operationId: healthCheck
+      summary: Server readiness check
+      description: Returns OK if the server is running and ready to accept requests.
+      responses:
+        "200":
+          description: Server is healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthResponse"
+
+  /analyze:
+    post:
+      operationId: analyzeText
+      summary: Analyze text statistics
+      description: >
+        Counts words, characters, and sentences in the provided text.
+        Counting rules:
+        - word_count: Number of whitespace-separated tokens. Uses split() semantics
+          (consecutive whitespace = one separator, leading/trailing whitespace ignored).
+          Empty or whitespace-only text = 0.
+        - char_count: Total characters including spaces and punctuation. len(text).
+        - sentence_count: Number of sentence-ending punctuation marks (period, exclamation,
+          question mark). Each occurrence counts independently.
+          "Wait... really?" = 4 (three periods + one question mark).
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AnalyzeRequest"
+      responses:
+        "200":
+          description: Analysis complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalyzeResponse"
+        "422":
+          description: Validation error (missing or invalid text field, or non-JSON body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+
+  /transform:
+    post:
+      operationId: transformText
+      summary: Apply a transformation to text
+      description: >
+        Applies the named operation to the provided text.
+        Supported operations: "reverse" (reverses characters), "uppercase" (converts to uppercase).
+        Unsupported operations return HTTP 400.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TransformRequest"
+      responses:
+        "200":
+          description: Transformation complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransformResponse"
+        "400":
+          description: Unsupported operation
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "422":
+          description: Validation error (missing fields or non-JSON body)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ValidationError"
+
+components:
+  schemas:
+    HealthResponse:
+      type: object
+      required:
+        - status
+      properties:
+        status:
+          type: string
+          enum:
+            - ok
+      example:
+        status: ok
+
+    AnalyzeRequest:
+      type: object
+      required:
+        - text
+      properties:
+        text:
+          type: string
+          description: The text to analyze. May be empty.
+      example:
+        text: "The quick brown fox. Jumped."
+
+    AnalyzeResponse:
+      type: object
+      required:
+        - word_count
+        - char_count
+        - sentence_count
+      properties:
+        word_count:
+          type: integer
+          minimum: 0
+          description: Number of whitespace-separated tokens.
+        char_count:
+          type: integer
+          minimum: 0
+          description: Total character count including spaces and punctuation.
+        sentence_count:
+          type: integer
+          minimum: 0
+          description: Count of sentence-ending punctuation marks (. ! ?).
+      example:
+        word_count: 5
+        char_count: 28
+        sentence_count: 2
+
+    TransformRequest:
+      type: object
+      required:
+        - text
+        - operation
+      properties:
+        text:
+          type: string
+          description: The text to transform.
+        operation:
+          type: string
+          enum:
+            - reverse
+            - uppercase
+          description: The transformation to apply.
+      example:
+        text: "hello world"
+        operation: reverse
+
+    TransformResponse:
+      type: object
+      required:
+        - result
+      properties:
+        result:
+          type: string
+          description: The transformed text.
+      example:
+        result: "dlrow olleh"
+
+    ErrorResponse:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          type: string
+          description: Human-readable error message.
+      example:
+        detail: "Unsupported operation: xyz. Supported: reverse, uppercase"
+
+    ValidationError:
+      type: object
+      required:
+        - detail
+      properties:
+        detail:
+          description: FastAPI/Pydantic validation error details.
