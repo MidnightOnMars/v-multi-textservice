@@ -1,0 +1,79 @@
+{
+  "files_in_context": [
+    {
+      "path": "contract/README.md",
+      "record_state": "active",
+      "record_source": "read_tool",
+      "cline_read_date": 1772785314909,
+      "cline_edit_date": null,
+      "user_edit_date": null
+    },
+    {
+      "path": "contract/openapi.yaml",
+      "record_state": "active",
+      "record_source": "read_tool",
+      "cline_read_date": 1772785315140,
+      "cline_edit_date": null,
+      "user_edit_date": null
+    },
+    {
+      "path": "contract/golden-io.json",
+      "record_state": "active",
+      "record_source": "read_tool",
+      "cline_read_date": 1772785315374,
+      "cline_edit_date": null,
+      "user_edit_date": null
+    },
+    {
+      "path": "prompts/server.md",
+      "record_state": "active",
+      "record_source": "read_tool",
+      "cline_read_date": 1772785315603,
+      "cline_edit_date": null,
+      "user_edit_date": null
+    },
+    {
+      "path": "server/main.py",
+      "record_state": "active",
+      "record_source": "cline_edited",
+      "cline_read_date": 1772785338257,
+      "cline_edit_date": 1772785338257,
+      "user_edit_date": null
+    },
+    {
+      "path": "server/test_main.py",
+      "record_state": "active",
+      "record_source": "cline_edited",
+      "cline_read_date": 1772785343071,
+      "cline_edit_date": 1772785343071,
+      "user_edit_date": null
+    },
+    {
+      "path": "server/requirements.txt",
+      "record_state": "active",
+      "record_source": "read_tool",
+      "cline_read_date": 1772785349698,
+      "cline_edit_date": null,
+      "user_edit_date": null
+    }
+  ],
+  "model_usage": [
+    {
+      "ts": 1772785298872,
+      "model_id": "local-120b",
+      "model_provider_id": "openai",
+      "mode": "act"
+    }
+  ],
+  "environment_history": [
+    {
+      "ts": 1772785298870,
+      "os_name": "linux",
+      "os_version": "6.8.0-101-generic",
+      "os_arch": "x64",
+      "host_name": "Cline CLI - Node.js",
+      "host_version": "2.5.0",
+      "cline_version": "3.67.1"
+    }
+  ]
+}

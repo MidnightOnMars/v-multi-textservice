@@ -1,0 +1,36 @@
+{
+  "_description": "File ownership map for V-MULTI TextService project. Each component may only create or modify files within its owned paths. The contract directory is read-only for both components.",
+  "server": {
+    "owner": "agentic_implementer",
+    "paths": [
+      "server/main.py",
+      "server/test_main.py"
+    ],
+    "description": "Python FastAPI server. All server code lives here."
+  },
+  "client": {
+    "owner": "agentic_coder",
+    "paths": [
+      "client/src/index.js",
+      "client/test/client.test.js"
+    ],
+    "description": "Node.js CLI client. All client code lives here."
+  },
+  "contract": {
+    "owner": "architect",
+    "paths": [
+      "contract/"
+    ],
+    "read_only": true,
+    "description": "Shared contract bundle. Neither implementer may modify these files."
+  },
+  "scaffold": {
+    "owner": "setup",
+    "paths": [
+      "server/requirements.txt",
+      "client/package.json"
+    ],
+    "read_only": true,
+    "description": "Dependency files created by setup. Implementers should not modify these."
+  }
+}

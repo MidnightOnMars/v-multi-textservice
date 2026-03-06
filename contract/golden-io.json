@@ -1,0 +1,236 @@
+{
+  "_description": "Golden I/O examples for V-MULTI TextService. Each entry specifies an exact HTTP request and the exact expected response. The integration test script validates these assertions. Responses must match EXACTLY (field names, types, values).",
+  "test_cases": [
+    {
+      "id": "health_check",
+      "description": "Basic health check",
+      "request": {
+        "method": "GET",
+        "path": "/health",
+        "headers": {}
+      },
+      "expected": {
+        "status_code": 200,
+        "body": {
+          "status": "ok"
+        }
+      }
+    },
+    {
+      "id": "analyze_basic",
+      "description": "Analyze a simple sentence",
+      "request": {
+        "method": "POST",
+        "path": "/analyze",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "text": "The quick brown fox. Jumped."
+        }
+      },
+      "expected": {
+        "status_code": 200,
+        "body": {
+          "word_count": 5,
+          "char_count": 28,
+          "sentence_count": 2
+        }
+      }
+    },
+    {
+      "id": "analyze_empty",
+      "description": "Analyze empty string",
+      "request": {
+        "method": "POST",
+        "path": "/analyze",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "text": ""
+        }
+      },
+      "expected": {
+        "status_code": 200,
+        "body": {
+          "word_count": 0,
+          "char_count": 0,
+          "sentence_count": 0
+        }
+      }
+    },
+    {
+      "id": "analyze_punctuation",
+      "description": "Analyze text with multiple sentence-ending punctuation",
+      "request": {
+        "method": "POST",
+        "path": "/analyze",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "text": "Wait... really?"
+        }
+      },
+      "expected": {
+        "status_code": 200,
+        "body": {
+          "word_count": 2,
+          "char_count": 15,
+          "sentence_count": 4
+        }
+      }
+    },
+    {
+      "id": "analyze_whitespace_only",
+      "description": "Analyze whitespace-only string",
+      "request": {
+        "method": "POST",
+        "path": "/analyze",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "text": "   "
+        }
+      },
+      "expected": {
+        "status_code": 200,
+        "body": {
+          "word_count": 0,
+          "char_count": 3,
+          "sentence_count": 0
+        }
+      }
+    },
+    {
+      "id": "transform_reverse",
+      "description": "Reverse a string",
+      "request": {
+        "method": "POST",
+        "path": "/transform",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "text": "hello world",
+          "operation": "reverse"
+        }
+      },
+      "expected": {
+        "status_code": 200,
+        "body": {
+          "result": "dlrow olleh"
+        }
+      }
+    },
+    {
+      "id": "transform_uppercase",
+      "description": "Uppercase a string",
+      "request": {
+        "method": "POST",
+        "path": "/transform",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "text": "hello world",
+          "operation": "uppercase"
+        }
+      },
+      "expected": {
+        "status_code": 200,
+        "body": {
+          "result": "HELLO WORLD"
+        }
+      }
+    },
+    {
+      "id": "transform_reverse_empty",
+      "description": "Reverse an empty string",
+      "request": {
+        "method": "POST",
+        "path": "/transform",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "text": "",
+          "operation": "reverse"
+        }
+      },
+      "expected": {
+        "status_code": 200,
+        "body": {
+          "result": ""
+        }
+      }
+    },
+    {
+      "id": "transform_unsupported_operation",
+      "description": "Request an unsupported operation -- contract boundary test",
+      "request": {
+        "method": "POST",
+        "path": "/transform",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {
+          "text": "hello",
+          "operation": "rot13"
+        }
+      },
+      "expected": {
+        "status_code": 400,
+        "body": {
+          "detail": "Unsupported operation: rot13. Supported: reverse, uppercase"
+        }
+      }
+    },
+    {
+      "id": "analyze_missing_text",
+      "description": "POST /analyze with missing text field -- validation error",
+      "request": {
+        "method": "POST",
+        "path": "/analyze",
+        "headers": {
+          "Content-Type": "application/json"
+        },
+        "body": {}
+      },
+      "expected": {
+        "status_code": 422,
+        "body_contains_key": "detail"
+      }
+    },
+    {
+      "id": "client_health",
+      "description": "CLI health command output",
+      "client_command": "node client/src/index.js health",
+      "expected_stdout": "{\"status\":\"ok\"}",
+      "expected_exit_code": 0
+    },
+    {
+      "id": "client_analyze",
+      "description": "CLI analyze command output",
+      "client_command": "node client/src/index.js analyze \"The quick brown fox. Jumped.\"",
+      "expected_stdout": "{\"word_count\":5,\"char_count\":28,\"sentence_count\":2}",
+      "expected_exit_code": 0
+    },
+    {
+      "id": "client_transform_reverse",
+      "description": "CLI transform reverse command output",
+      "client_command": "node client/src/index.js transform reverse \"hello world\"",
+      "expected_stdout": "{\"result\":\"dlrow olleh\"}",
+      "expected_exit_code": 0
+    },
+    {
+      "id": "client_transform_uppercase",
+      "description": "CLI transform uppercase command output",
+      "client_command": "node client/src/index.js transform uppercase \"hello world\"",
+      "expected_stdout": "{\"result\":\"HELLO WORLD\"}",
+      "expected_exit_code": 0
+    }
+  ]
+}
